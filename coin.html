@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Coin · CoinVerse AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">COINVERSE AI</div>
+      <div class="nav-links">
+        <a href="index.html">Market</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="about-legal.html">About &amp; Legal</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="detail-wrap">
+    <div class="detail-header">
+      <img id="coinLogo" src="assets/logo.png" alt="Coin">
+      <div>
+        <h1 id="coinName">Coin</h1>
+        <p id="coinSubtitle" style="font-size:13px;color:#9ca3af;">SYM · Rank #‑</p>
+      </div>
+    </div>
+
+    <section class="section-card">
+      <div class="coin-main">
+        <div>
+          <h1 id="coinNameBig">Coin</h1>
+          <div class="coin-symbol" id="coinSymbol">SYM</div>
+          <div class="coin-price" id="coinPrice">$0.00</div>
+          <div class="coin-change" id="coinChange">24h: 0.00%</div>
+        </div>
+
+        <div class="coin-stats">
+          <div>
+            <span>Rank</span>
+            <strong id="coinRank">#‑</strong>
+          </div>
+          <div>
+            <span>Market cap</span>
+            <strong id="coinMcap">$0</strong>
+          </div>
+          <div>
+            <span>24h high</span>
+            <strong id="coinHigh">$0</strong>
+          </div>
+          <div>
+            <span>24h low</span>
+            <strong id="coinLow">$0</strong>
+          </div>
+          <div>
+            <span>Circulating supply</span>
+            <strong id="coinCirc">0</strong>
+          </div>
+          <div>
+            <span>Total supply</span>
+            <strong id="coinTotal">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <span id="chartTitle">Price chart</span>
+        <div class="range-tabs">
+          <button data-range="1">24H</button>
+          <button data-range="7">7D</button>
+          <button class="active" data-range="30">30D</button>
+          <button data-range="90">90D</button>
+        </div>
+      </div>
+      <div style="height:220px;">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <p id="chartFallback" style="font-size:13px;color:#9ca3af;display:none;">
+        Chart unavailable.
+      </p>
+    </section>
+
+    <section class="section-card">
+      <h2 style="font-size:18px;margin-bottom:6px;">Quick converter</h2>
+      <p style="font-size:13px;color:#9ca3af;">Convert this coin to USD with the latest price.</p>
+      <div style="margin-top:6px;">
+        <label for="coinInput" style="font-size:13px;">Amount</label>
+        <input id="coinInput" class="input" type="number" value="1" step="0.0001">
+        <p style="margin-top:6px;font-size:14px;">
+          <span id="coinConverted">$0.00</span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  const params = new URLSearchParams(location.search);
+  const coinId = params.get('id') || 'bitcoin';
+  const API_BASE = 'https://api.coingecko.com/api/v3';
+
+  async function loadCoinSummary(){
+    try{
+      const res = await fetch(
+        `${API_BASE}/coins/${coinId}?localization=false&tickers=false&market_data=true&community_data=false&developer_data=false&sparkline=false`
+      );
+      if(!res.ok) return;
+      const data = await res.json();
+      const m = data.market_data;
+
+      const price = m.current_price.usd;
+      const change = m.price_change_percentage_24h;
+      const mcap  = m.market_cap.usd;
+      const high  = m.high_24h.usd;
+      const low   = m.low_24h.usd;
+      const circ  = m.circulating_supply;
+      const total = m.total_supply || circ;
+      const rank  = data.market_cap_rank;
+
+      document.getElementById('coinLogo').src = data.image.small;
+      document.getElementById('coinName').textContent = data.name;
+      document.getElementById('coinNameBig').textContent = data.name;
+      document.getElementById('coinSymbol').textContent = data.symbol.toUpperCase();
+      document.getElementById('coinSubtitle').textContent =
+        `${data.symbol.toUpperCase()} · Rank #${rank || '-'}`;
+
+      document.getElementById('coinPrice').textContent = '$' + price.toLocaleString();
+      document.getElementById('coinChange').textContent =
+        '24h: ' + (change ?? 0).toFixed(2) + '%';
+      document.getElementById('coinRank').textContent = '#' + (rank || '-');
+      document.getElementById('coinMcap').textContent = '$' + (mcap || 0).toLocaleString();
+      document.getElementById('coinHigh').textContent = '$' + (high || 0).toLocaleString();
+      document.getElementById('coinLow').textContent  = '$' + (low || 0).toLocaleString();
+      document.getElementById('coinCirc').textContent = (circ || 0).toLocaleString();
+      document.getElementById('coinTotal').textContent= (total || 0).toLocaleString();
+      document.getElementById('chartTitle').textContent =
+        `${data.name.toUpperCase()} · Price chart`;
+
+      const input = document.getElementById('coinInput');
+      const out   = document.getElementById('coinConverted');
+      const updateConv = ()=>{
+        const v = parseFloat(input.value || '0');
+        out.textContent = '$' + (v * price).toLocaleString();
+      };
+      input.addEventListener('input',updateConv);
+      updateConv();
+    }catch(e){}
+  }
+
+  const ctx = document.getElementById('priceChart').getContext('2d');
+  const fallback = document.getElementById('chartFallback');
+  const rangeButtons = document.querySelectorAll('.range-tabs button');
+  let priceChart = null;
+
+  async function loadChart(days=30){
+    try{
+      const res = await fetch(
+        `${API_BASE}/coins/${coinId}/market_chart?vs_currency=usd&days=${days}`
+      );
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const data = await res.json();
+      const prices = data.prices || [];
+      if(!prices.length) throw new Error('No data');
+
+      const labels = prices.map(p=>new Date(p[0]).toLocaleDateString());
+      const values = prices.map(p=>p[1]);
+
+      if(priceChart) priceChart.destroy();
+
+      priceChart = new Chart(ctx,{
+        type:'line',
+        data:{
+          labels,
+          datasets:[{
+            data:values,
+            borderColor:'#22c55e',
+            backgroundColor:'rgba(34,197,94,0.12)',
+            tension:0.25,
+            pointRadius:0
+          }]
+        },
+        options:{
+          responsive:true,
+          maintainAspectRatio:false,
+          plugins:{legend:{display:false}},
+          scales:{
+            x:{ticks:{display:false},grid:{display:false}},
+            y:{ticks:{color:'#9ca3af'},grid:{color:'rgba(31,41,55,0.8)'}}
+          }
+        }
+      });
+
+      fallback.style.display='none';
+    }catch(err){
+      if(priceChart) priceChart.destroy();
+      fallback.style.display='block';
+    }
+  }
+
+  rangeButtons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      rangeButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      loadChart(btn.dataset.range);
+    });
+  });
+
+  loadCoinSummary();
+  loadChart(30);
+  </script>
+</body>
+</html>

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CoinVerse AI · Market</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google AdSense verification / auto ads -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9784119011376999"
+          crossorigin="anonymous"></script>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">COINVERSE AI</div>
+      <div class="nav-links">
+        <a href="index.html" class="active">Market</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="about-legal.html">About &amp; Legal</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <section class="hero">
+      <div class="hero-kicker">Real‑time crypto intelligence</div>
+      <h1 class="hero-title">CoinVerse AI Markets</h1>
+      <p class="hero-tagline">
+        Track top 10 by market cap, see top 10 gainers &amp; losers, and open details with one tap.
+      </p>
+      <p class="hero-note">Data from the free CoinGecko API (approximate, may be delayed).</p>
+    </section>
+
+    <!-- Market overview -->
+    <section class="section-card">
+      <h2>Market overview</h2>
+      <div class="global-cards">
+        <div class="global-card">
+          <div class="label">Total Market Cap</div>
+          <div class="value" id="globalMcap">Loading...</div>
+        </div>
+        <div class="global-card">
+          <div class="label">24h Volume</div>
+          <div class="value" id="globalVol">Loading...</div>
+        </div>
+        <div class="global-card">
+          <div class="label">BTC Dominance</div>
+          <div class="value" id="btcDom">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- My Watchlist -->
+    <section class="section-card">
+      <h2>My Watchlist</h2>
+      <p style="font-size:13px;color:#9ca3af;">
+        Star coins in the Popular list to pin them here (stored in your browser only).
+      </p>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Coin</th>
+              <th>Price</th>
+              <th>24h %</th>
+              <th>Market Cap</th>
+            </tr>
+          </thead>
+          <tbody id="watchlistBody">
+            <tr><td colspan="5">No coins starred yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Top 10 by market cap -->
+    <section class="section-card">
+      <h2>Top 10 by Market Cap</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Coin</th>
+              <th>Price (USD)</th>
+              <th>24h %</th>
+            </tr>
+          </thead>
+          <tbody id="topRankBody">
+            <tr><td colspan="4">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gainers / losers line charts -->
+    <section class="section-card">
+      <div class="section-header">
+        <span>Top 10 Gainers · 24h %</span>
+      </div>
+      <div style="height:200px;">
+        <canvas id="gainersChart"></canvas>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <div class="section-header">
+        <span>Top 10 Losers · 24h %</span>
+      </div>
+      <div style="height:200px;">
+        <canvas id="losersChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Popular coins (Top 10 + search + star) -->
+    <section class="section-card">
+      <h2>Popular Coins (Top 10)</h2>
+      <p style="font-size:13px;color:#9ca3af;">
+        Star any coin to add it to your Watchlist, or tap the name to open its detailed chart page.
+      </p>
+      <div style="margin-top:6px;">
+        <input id="searchInput" class="input" placeholder="Search by name or symbol">
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>★</th>
+              <th>#</th>
+              <th>Coin</th>
+              <th>Price</th>
+              <th>1h %</th>
+              <th>24h %</th>
+              <th>7d %</th>
+              <th>Market Cap</th>
+              <th>24h Vol</th>
+            </tr>
+          </thead>
+          <tbody id="coinsBody">
+            <tr><td colspan="9">Loading coins...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- About & legal -->
+    <section class="section-card">
+      <h1>About CoinVerse AI</h1>
+      <p>
+        CoinVerse AI is a personal crypto dashboard that shows market data,
+        top movers, and simple portfolio tracking.
+      </p>
+      <p style="font-size:13px;color:#9ca3af;">
+        Data is fetched from the free CoinGecko API and may be delayed or rate‑limited.
+      </p>
+    </section>
+
+    <section class="section-card">
+      <h2>Data sources</h2>
+      <ul style="font-size:14px;margin-left:18px;list-style:disc;">
+        <li>Prices, market caps and percentage changes from the CoinGecko public API.</li>
+        <li>No order‑book or exchange execution data is used.</li>
+        <li>Portfolio values are approximate and for information only.</li>
+      </ul>
+    </section>
+
+    <section class="section-card">
+      <h2>Disclaimer</h2>
+      <p style="font-size:13px;color:#9ca3af;">
+        This site does not provide investment, financial, or trading advice.
+        Always do your own research and use regulated exchanges for actual trading.
+      </p>
+    </section>
+
+    <section class="section-card">
+      <h2>Contact</h2>
+      <p style="font-size:14px;">
+        Telegram: @NeoSasuke<br>
+        Email: instagramdeveloper8@gmail.com
+      </p>
+      <div style="margin-top:8px;">
+        <a href="https://t.me/NeoSasuke"
+           class="btn btn-primary"
+           target="_blank"
+           rel="noopener">
+          Message on Telegram
+        </a>
+        <a href="mailto:instagramdeveloper8@gmail.com"
+           class="btn btn-outline"
+           style="margin-top:6px;display:inline-block;">
+          Send email
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+  const API_BASE = 'https://api.coingecko.com/api/v3';
+  const WL_KEY = 'cv_watchlist_v1';
+  let allCoins = [];
+  let currentFiltered = [];
+  let watchlistIds = new Set(JSON.parse(localStorage.getItem(WL_KEY) || '[]'));
+
+  function goToCoin(id){
+    location.href = 'coin.html?id=' + encodeURIComponent(id);
+  }
+
+  function saveWatchlist(){
+    localStorage.setItem(WL_KEY, JSON.stringify([...watchlistIds]));
+  }
+
+  function toggleWatch(id){
+    if(watchlistIds.has(id)) watchlistIds.delete(id);
+    else watchlistIds.add(id);
+    saveWatchlist();
+    buildCoinsTable(currentFiltered);
+    buildWatchlistTable();
+  }
+
+  function buildWatchlistTable(){
+    const body = document.getElementById('watchlistBody');
+    if(!watchlistIds.size){
+      body.innerHTML = '<tr><td colspan="5">No coins starred yet.</td></tr>';
+      return;
+    }
+    const list = allCoins.filter(c => watchlistIds.has(c.id)).slice(0,10);
+    body.innerHTML = '';
+    list.forEach((c,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td class="clickable" data-id="${c.id}">
+          ${c.name}
+          <span style="color:#9ca3af;font-size:11px;">(${c.symbol.toUpperCase()})</span>
+        </td>
+        <td>$${c.current_price.toLocaleString()}</td>
+        <td style="color:${c.price_change_percentage_24h>=0?'#22c55e':'#ef4444'};">
+          ${c.price_change_percentage_24h?.toFixed(2) ?? '0.00'}%
+        </td>
+        <td>$${c.market_cap.toLocaleString()}</td>
+      `;
+      body.appendChild(tr);
+    });
+    attachDetailClicks(body);
+  }
+
+  async function loadGlobal(){
+    try{
+      const res = await fetch(API_BASE + '/global');
+      if(!res.ok) return;
+      const data = await res.json();
+      const g = data.data;
+      document.getElementById('globalMcap').textContent =
+        '$' + Math.round(g.total_market_cap.usd).toLocaleString();
+      document.getElementById('globalVol').textContent =
+        '$' + Math.round(g.total_volume.usd).toLocaleString();
+      document.getElementById('btcDom').textContent =
+        g.market_cap_percentage.btc.toFixed(1) + '%';
+    }catch(e){}
+  }
+
+  async function loadCoins(){
+    try{
+      const res = await fetch(
+        API_BASE +
+        '/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&price_change_percentage=1h,24h,7d'
+      );
+      const coins = await res.json();
+      allCoins = coins;
+      currentFiltered = coins.slice(0,10);
+
+      buildTopRank(coins);
+      buildTopMoversCharts(coins);
+      buildCoinsTable(currentFiltered);
+      setupSearch();
+      buildWatchlistTable();
+    }catch(e){
+      document.getElementById('coinsBody').innerHTML =
+        '<tr><td colspan="9">Failed to load coins.</td></tr>';
+    }
+  }
+
+  function attachDetailClicks(container){
+    container.querySelectorAll('.clickable').forEach(td=>{
+      const id = td.dataset.id;
+      td.addEventListener('click',()=>goToCoin(id));
+    });
+  }
+
+  function buildTopRank(coins){
+    const top = coins.slice(0,10);
+    const body = document.getElementById('topRankBody');
+    body.innerHTML='';
+    top.forEach((c,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td class="clickable" data-id="${c.id}">
+          ${c.name}
+          <span style="color:#9ca3af;font-size:11px;">(${c.symbol.toUpperCase()})</span>
+        </td>
+        <td>$${c.current_price.toLocaleString()}</td>
+        <td style="color:${c.price_change_percentage_24h>=0?'#22c55e':'#ef4444'};">
+          ${c.price_change_percentage_24h?.toFixed(2) ?? '0.00'}%
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+    attachDetailClicks(body);
+  }
+
+  function buildTopMoversCharts(coins){
+    const gainersCtx = document.getElementById('gainersChart').getContext('2d');
+    const losersCtx  = document.getElementById('losersChart').getContext('2d');
+
+    const sorted = [...coins].sort(
+      (a,b)=>(b.price_change_percentage_24h||0)-(a.price_change_percentage_24h||0)
+    );
+
+    const topGainers = sorted.slice(0,10);
+    const topLosers  = sorted.slice(-10).reverse();
+
+    const gLabels = topGainers.map(c=>c.symbol.toUpperCase());
+    const gValues = topGainers.map(c=>c.price_change_percentage_24h);
+
+    const lLabels = topLosers.map(c=>c.symbol.toUpperCase());
+    const lValues = topLosers.map(c=>c.price_change_percentage_24h);
+
+    new Chart(gainersCtx,{
+      type:'line',
+      data:{
+        labels:gLabels,
+        datasets:[{
+          data:gValues,
+          borderColor:'#22c55e',
+          backgroundColor:'rgba(34,197,94,0.15)',
+          tension:0.25,
+          pointRadius:3,
+          pointBackgroundColor:'#22c55e'
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{display:false},ticks:{color:'#9ca3af'}},
+          y:{
+            ticks:{color:'#9ca3af',callback:v=>v+'%'},
+            grid:{color:'rgba(31,41,55,0.8)'}
+          }
+        }
+      }
+    });
+
+    new Chart(losersCtx,{
+      type:'line',
+      data:{
+        labels:lLabels,
+        datasets:[{
+          data:lValues,
+          borderColor:'#ef4444',
+          backgroundColor:'rgba(239,68,68,0.15)',
+          tension:0.25,
+          pointRadius:3,
+          pointBackgroundColor:'#ef4444'
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{grid:{display:false},ticks:{color:'#9ca3af'}},
+          y:{
+            ticks:{color:'#9ca3af',callback:v=>v+'%'},
+            grid:{color:'rgba(31,41,55,0.8)'}
+          }
+        }
+      }
+    });
+  }
+
+  function buildCoinsTable(list){
+    const body = document.getElementById('coinsBody');
+    body.innerHTML='';
+    list.forEach((c,i)=>{
+      const starred = watchlistIds.has(c.id);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>
+          <button
+            class="star-btn"
+            data-id="${c.id}"
+            aria-label="Toggle watchlist"
+            style="border:none;background:transparent;color:${starred?'#eab308':'#4b5563'};cursor:pointer;font-size:16px;">
+            ★
+          </button>
+        </td>
+        <td>${i+1}</td>
+        <td class="clickable" data-id="${c.id}">
+          ${c.name}
+          <span style="color:#9ca3af;font-size:11px;">(${c.symbol.toUpperCase()})</span>
+        </td>
+        <td>$${c.current_price.toLocaleString()}</td>
+        <td style="color:${c.price_change_percentage_1h_in_currency>=0?'#22c55e':'#ef4444'};">
+          ${c.price_change_percentage_1h_in_currency?.toFixed(2) ?? '0.00'}%
+        </td>
+        <td style="color:${c.price_change_percentage_24h>=0?'#22c55e':'#ef4444'};">
+          ${c.price_change_percentage_24h?.toFixed(2) ?? '0.00'}%
+        </td>
+        <td style="color:${c.price_change_percentage_7d_in_currency>=0?'#22c55e':'#ef4444'};">
+          ${c.price_change_percentage_7d_in_currency?.toFixed(2) ?? '0.00'}%
+        </td>
+        <td>$${c.market_cap.toLocaleString()}</td>
+        <td>$${c.total_volume.toLocaleString()}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+    body.querySelectorAll('.star-btn').forEach(btn=>{
+      const id = btn.dataset.id;
+      btn.addEventListener('click',(e)=>{
+        e.stopPropagation();
+        toggleWatch(id);
+      });
+    });
+
+    attachDetailClicks(body);
+  }
+
+  function setupSearch(){
+    const input = document.getElementById('searchInput');
+    input.addEventListener('input',()=>{
+      const q = input.value.trim().toLowerCase();
+      let filtered = allCoins;
+      if(q){
+        filtered = allCoins.filter(c =>
+          c.name.toLowerCase().includes(q) ||
+          c.symbol.toLowerCase().includes(q)
+        );
+      }
+      currentFiltered = filtered.slice(0,10);
+      buildCoinsTable(currentFiltered);
+    });
+  }
+
+  loadGlobal();
+  loadCoins();
+  </script>
+</body>
+</html>

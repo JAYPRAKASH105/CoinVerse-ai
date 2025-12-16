@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Portfolio · CoinVerse AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+</head>
+<body>
+  <nav class="top-nav">
+    <div class="top-nav-inner">
+      <div class="brand">COINVERSE AI</div>
+      <div class="nav-links">
+        <a href="index.html">Market</a>
+        <a href="portfolio.html" class="active">Portfolio</a>
+        <a href="about-legal.html">About &amp; Legal</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+    <section class="section-card">
+      <h1>Your portfolio</h1>
+      <p style="font-size:13px;color:#9ca3af;">
+        Simple local portfolio – data stays in your browser only.
+      </p>
+
+      <div style="margin-top:10px;">
+        <label style="font-size:13px;">Coin symbol (e.g. BTC)</label>
+        <input id="pfSymbol" class="input" placeholder="BTC">
+      </div>
+      <div style="margin-top:6px;">
+        <label style="font-size:13px;">Amount</label>
+        <input id="pfAmount" class="input" type="number" step="0.0001" placeholder="0.5">
+      </div>
+      <button id="pfAdd" class="btn btn-primary" style="margin-top:8px;">Add position</button>
+    </section>
+
+    <section class="section-card">
+      <h2>Holdings</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Coin</th>
+              <th>Amount</th>
+              <th>Last price (USD)</th>
+              <th>Value (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="pfBody">
+            <tr><td colspan="4">No positions yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:8px;font-size:13px;color:#9ca3af;" id="pfTotal">
+        Total value: $0
+      </p>
+    </section>
+  </main>
+
+  <script>
+  const PF_KEY = 'cv_portfolio_v1';
+
+  function loadPortfolio(){
+    try{
+      return JSON.parse(localStorage.getItem(PF_KEY) || '[]');
+    }catch{
+      return [];
+    }
+  }
+  function savePortfolio(pf){
+    localStorage.setItem(PF_KEY, JSON.stringify(pf));
+  }
+
+  async function refreshPortfolio(){
+    const pf = loadPortfolio();
+    const body = document.getElementById('pfBody');
+    const totalEl = document.getElementById('pfTotal');
+
+    if(!pf.length){
+      body.innerHTML = '<tr><td colspan="4">No positions yet.</td></tr>';
+      totalEl.textContent = 'Total value: $0';
+      return;
+    }
+
+    const ids = pf.map(p=>p.id).join(',');
+    const res = await fetch(
+      'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids='+ids
+    );
+    const prices = await res.json();
+
+    body.innerHTML='';
+    let total = 0;
+
+    pf.forEach(pos=>{
+      const coin = prices.find(c=>c.id===pos.id);
+      const price = coin ? coin.current_price : 0;
+      const value = price * pos.amount;
+      total += value;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${pos.symbol.toUpperCase()}</td>
+        <td>${pos.amount}</td>
+        <td>$${price.toLocaleString()}</td>
+        <td>$${value.toLocaleString()}</td>
+      `;
+      body.appendChild(tr);
+    });
+
+    totalEl.textContent = 'Total value: $' + total.toLocaleString();
+  }
+
+  document.getElementById('pfAdd').addEventListener('click',async()=>{
+    const sym = document.getElementById('pfSymbol').value.trim().toLowerCase();
+    const amt = parseFloat(document.getElementById('pfAmount').value || '0');
+    if(!sym || !amt) return;
+
+    const res = await fetch(
+      'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1&sparkline=false'
+    );
+    const coins = await res.json();
+    const coin = coins.find(c=>c.symbol.toLowerCase()===sym);
+    if(!coin){
+      alert('Coin not found in top 250.');
+      return;
+    }
+
+    const pf = loadPortfolio();
+    pf.push({id:coin.id,symbol:coin.symbol,amount:amt});
+    savePortfolio(pf);
+    refreshPortfolio();
+  });
+
+  refreshPortfolio();
+  </script>
+</body>
+</html>
